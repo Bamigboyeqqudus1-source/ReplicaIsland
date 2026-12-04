@@ -21,7 +21,7 @@ The game code, levels, characters, menus, controls, graphics, and sounds were no
 | `ReplicaIslandApplication` | Hides the status and navigation bars so the original fullscreen picture is kept. It does not run gameplay code. |
 | Release signing key in `signing/` | The APK has to be signed to install. This is a new key created for this rebuild. It is not a personal password. The store password and key password are both `replicaisland`. Because the keystore is in this public repository, that password is not a secret. Do not reuse it anywhere else. |
 
-Original files kept in place: `src/`, `res/`, `tools/`, `README.TXT`, `COPYING`, Eclipse `.project` / `.classpath`, `Android.mk`.
+Original files kept in place: `src/`, `res/`, `tools/`, `README.TXT`, `COPYING`, Eclipse `.project` / `.classpath`. The 2010 Eclipse import this tree is based on does not contain an `Android.mk`.
 
 ## What this build does not prove
 
@@ -32,6 +32,12 @@ Original files kept in place: `src/`, `res/`, `tools/`, `README.TXT`, `COPYING`,
 - OpenGL ES 1.0 is unchanged. Some very new GPUs can be flaky with ES 1.0; that was not device-tested here.
 
 ## Install
+
+Download the signed APK from the release:
+
+[ReplicaIsland-1.4-release.apk](https://github.com/Bamigboyeqqudus1-source/ReplicaIsland/releases/download/v1.4-rebuild/ReplicaIsland-1.4-release.apk)
+
+Release page: [v1.4-rebuild](https://github.com/Bamigboyeqqudus1-source/ReplicaIsland/releases/tag/v1.4-rebuild)
 
 An iPhone cannot install an Android APK. Download the APK, then move it to an Android phone (Files, Drive, or a cable) and open it there. You may need to allow installation from the browser or files app. This signature is not the original author's signature, so it will not update an old Play Store install. Uninstall any older copy of `com.replica.replicaisland` first.
 
