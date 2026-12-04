@@ -1,0 +1,66 @@
+name: Build Replica Island APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: |
+          sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+          yes | sdkmanager --licenses >/dev/null || true
+
+      - name: Assemble signed release APK
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Verify APK
+        run: |
+          set -euo pipefail
+          APK=$(find build/outputs/apk/release -name '*.apk' -type f | head -n 1)
+          if [ -z "${APK}" ]; then
+            echo "No release APK was produced"
+            find . -name '*.apk' | head
+            exit 1
+          fi
+          echo "APK=${APK}"
+          BT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/34.0.0"
+          "$BT/apksigner" verify --print-certs "$APK"
+          # aapt2 stores resources under short res/ names, not res/raw/.
+          unzip -l "$APK" | awk '
+            /\.ogg$/ {ogg++}
+            /\.bin$/ {bin++}
+            /\.mid$/ {mid++}
+            /\.dex$/ {dex++}
+            /AndroidManifest.xml/ {man++}
+            END {
+              printf "ogg=%d bin=%d mid=%d dex=%d manifest=%d\n", ogg+0, bin+0, mid+0, dex+0, man+0
+              if (ogg+0 < 22 || bin+0 < 60 || mid+0 < 1 || dex+0 < 1 || man+0 < 1) exit 1
+            }'
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp "$APK" "$GITHUB_WORKSPACE/dist/ReplicaIsland-1.4-release.apk"
+          ls -lh "$GITHUB_WORKSPACE/dist/ReplicaIsland-1.4-release.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReplicaIsland-1.4-release
+          path: dist/ReplicaIsland-1.4-release.apk
+          if-no-files-found: error
+          retention-days: 90

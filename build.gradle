@@ -1,0 +1,66 @@
+plugins {
+    id "com.android.application" version "8.5.2"
+}
+
+android {
+    namespace "com.replica.replicaisland"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.replica.replicaisland"
+        // Original 2010 manifest declared minSdk 3 / targetSdk 8.
+        // Android 14+ refuses to install apps targeting below 23, and
+        // Android 15 refuses targets below 24. 21 keeps the original
+        // Java/OpenGL code paths while remaining installable.
+        minSdk 21
+        targetSdk 34
+        versionCode 14
+        versionName "1.4"
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    signingConfigs {
+        release {
+            // Dedicated public signing key for this open-source rebuild.
+            // It is not a personal credential. See README.md.
+            storeFile file("signing/replicaisland-release.jks")
+            storePassword "replicaisland"
+            keyAlias "replicaisland"
+            keyPassword "replicaisland"
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.release
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile "AndroidManifest.xml"
+            java.srcDirs = ["src"]
+            res.srcDirs = ["res"]
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
+}
