@@ -20,12 +20,11 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
-        run: |
-          sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
-          yes | sdkmanager --licenses >/dev/null || true
+        uses: android-actions/setup-android@v4
+        with:
+          # Do not request the removed "tools" package. v3's default still does,
+          # and sdkmanager then fails the job.
+          packages: platform-tools platforms;android-34 build-tools;34.0.0
 
       - name: Assemble signed release APK
         run: ./gradlew --no-daemon assembleRelease
